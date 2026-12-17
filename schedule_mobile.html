@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расписание занятий — телефон</title>
+<style>
+  :root{
+    --sky:#bcd9ff; --sky2:#e8f2ff; --sun:#ffd93b; --cloud:#fff; --hill1:#8fd47f; --hill2:#5db85c;
+    --ink:#1d54b8; --text:#2b2b2b; --card:#ffffff; --accent:#3a7bd5; --accent2:#2f5db8;
+    --danger:#c0392b; --ok:#3f9a5d; --shadow:0 2px 8px rgba(30,80,160,.12);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; font-family:'Comic Sans MS','Segoe UI',system-ui,sans-serif; background:var(--sky); color:var(--text); min-height:100%;}
+  body{background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 55%, #bde3b7 100%);}
+
+  /* Сказочный небесный фон */
+  .sky{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0;}
+  .sun{position:absolute; top:8px; right:22px; width:64px; height:64px; border-radius:50%;
+       background:radial-gradient(circle at 35% 35%, #fff3b0, var(--sun)); box-shadow:0 0 40px rgba(255,214,64,.8);}
+  .cloud{position:absolute; background:var(--cloud); border-radius:40px; opacity:.9;}
+  .cloud::before,.cloud::after{content:''; position:absolute; background:var(--cloud); border-radius:50%;}
+  .c1{width:110px; height:38px; top:60px; left:-40px; animation:drift 40s linear infinite;}
+  .c1::before{width:48px;height:48px;top:-24px;left:18px;}
+  .c1::after{width:38px;height:38px;top:-16px;right:14px;}
+  .c2{width:140px; height:44px; top:130px; left:60%; animation:drift 55s linear infinite;}
+  .c2::before{width:56px;height:56px;top:-28px;left:24px;}
+  .c2::after{width:44px;height:44px;top:-20px;right:18px;}
+  .rainbow{position:absolute; top:150px; left:-20px; width:220px; height:120px; border-radius:50%;
+           background:radial-gradient(circle at 50% 0, transparent 55%,
+           rgba(255,80,80,.35) 56%, rgba(255,150,60,.3) 62%, rgba(255,230,70,.3) 68%, rgba(80,200,110,.3) 74%, rgba(60,140,220,.3) 80%, transparent 81%); opacity:.8;}
+  @keyframes drift{from{transform:translateX(-200px);} to{transform:translateX(calc(100vw + 300px));}}
+
+  .wrap{position:relative; z-index:1; max-width:600px; margin:0 auto; padding:12px 12px 40px;}
+
+  /* Шапка */
+  header{display:flex; align-items:center; justify-content:space-between; padding:10px 4px 14px;}
+  header h1{margin:0; font-size:1.5rem; color:var(--ink); text-shadow:0 1px 0 #fff;}
+  header .sub{font-size:.72rem; color:#5b5350;}
+
+  .card{background:var(--card); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:14px;}
+
+  /* Табы дней */
+  .days{display:flex; background:#eef4ff;}
+  .day-tab{flex:1; text-align:center; padding:10px 0; font-weight:700; font-size:.9rem; color:#5b7; cursor:pointer; border-bottom:3px solid transparent; user-select:none;}
+  .day-tab.active{color:var(--ink); border-bottom-color:var(--accent); background:#fff;}
+  .day-tab.full{position:relative;}
+  .day-tab.full::after{content:''; position:absolute; top:6px; right:14px; width:8px; height:8px; border-radius:50%; background:var(--ok);}
+
+  /* Список часов */
+  .hours{max-height:calc(100vh - 190px); overflow-y:auto;}
+  .hour-row{display:flex; align-items:center; border-bottom:1px solid #eef2ff; padding:6px 10px;}
+  .hour-row:last-child{border-bottom:none;}
+  .hour-time{width:64px; font-weight:700; color:var(--ink); font-size:.95rem;}
+  .hour-cell{flex:1; min-height:38px; display:flex; align-items:center; padding:0 6px; cursor:pointer;
+             border-radius:10px; font-size:.92rem; color:var(--text); white-space:nowrap; overflow:hidden;}
+  .hour-cell .who{font-weight:700; color:var(--accent2);}
+  .hour-cell .when{color:#777; margin-left:6px; font-size:.88rem;}
+  .hour-cell.empty{color:#aaa;}
+  .hour-cell:active{background:#eef4ff;}
+
+  /* Кнопки */
+  .btn{display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:12px;
+       font-weight:700; font-size:.95rem; padding:12px 16px; cursor:pointer; color:#fff;
+       box-shadow:var(--shadow); font-family:inherit; width:100%;}
+  .btn.nav{width:auto; padding:10px 14px;}
+  .btn.primary{background:var(--accent);}
+  .btn.green{background:var(--ok);}
+  .btn.gray{background:#8a97a8;}
+  .btn.danger{background:var(--danger);}
+  .btn.orange{background:#d9772c;}
+  .btn:active{transform:translateY(1px);}
+
+  .toolbar{display:flex; gap:8px; padding:0 2px 12px;}
+  .toolbar .btn{flex:1;}
+
+  /* Диалоги */
+  .modal{position:fixed; inset:0; background:rgba(20,40,80,.45); display:none; align-items:flex-end; justify-content:center; z-index:50;}
+  .modal.show{display:flex;}
+  .sheet{background:#fff; width:100%; max-width:600px; border-radius:20px 20px 0 0; padding:18px 16px 28px;
+         max-height:88vh; overflow-y:auto; animation:up .2s ease;}
+  @keyframes up{from{transform:translateY(40px); opacity:0;}}
+  .sheet h3{margin:0 0 4px; color:var(--ink);}
+  .sheet .t{margin:0 0 14px; color:#777; font-size:.85rem;}
+  .sheet label{display:block; font-weight:600; margin:12px 0 6px; font-size:.9rem; color:#444;}
+  .pill{display:inline-block; padding:10px 14px; border-radius:30px; border:2px solid #cfe0ff;
+        margin:4px; cursor:pointer; font-size:.95rem; font-weight:600; color:#445; background:#f4f8ff; user-select:none;}
+  .pill.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .pill.gray{background:#f0f2f5; border-color:#dde;}
+  .sheet .actions{display:flex; gap:8px; margin-top:18px;}
+  .toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:#2f5db8; color:#fff;
+         padding:12px 20px; border-radius:30px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:99; box-shadow:0 4px 14px rgba(0,0,0,.25);}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .bar{height:3px; background:#dde9ff; border-radius:3px; overflow:hidden; margin:10px 0; display:none;}
+  .bar.show{display:block;}
+  .bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s;}
+  .empty-note{text-align:center; color:#777; padding:24px 12px; font-size:.9rem;}
+  #childrenList .child{display:flex; align-items:center; justify-content:space-between; padding:11px 14px; border-bottom:1px solid #eef2ff;}
+  #childrenList .child-name{font-weight:600; color:#333;}
+  .mini-del{color:var(--danger); font-weight:700; font-size:.85rem; padding:6px 10px; cursor:pointer;}
+  .section-title{font-weight:700; color:var(--ink); padding:12px 14px 4px; font-size:1rem;}
+  .hint{font-size:.85rem; color:#5b6b8c; padding:0 14px 10px;}
+</style>
+</head>
+<body>
+<div class="sky">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="rainbow"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>☀ Расписание</h1>
+      <div class="sub">нажмите на занятие, чтобы изменить</div>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="days" id="days"></div>
+    <div class="hours" id="hours"></div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn green" onclick="openChildren()">☰ Дети</button>
+    <button class="btn primary" onclick="loadAll()">⟳ Обновить</button>
+  </div>
+
+  <div class="bar" id="bar"><i></i></div>
+</div>
+
+<!-- Диалог редактирования ячейки -->
+<div class="modal" id="cellModal">
+  <div class="sheet">
+    <h3 id="cellTitle">—</h3>
+    <p class="t" id="cellSub">—</p>
+    <label>Ребёнок</label>
+    <div id="childPills"></div>
+    <div class="empty-note" id="noChildren" style="display:none">Список детей пуст. Сначала добавьте детей.</div>
+    <label>Время (шаг 10 минут)</label>
+    <div id="timePills"></div>
+    <div class="actions">
+      <button class="btn danger" id="btnClear" style="flex:0 0 auto" onclick="clearCell()">Очистить</button>
+      <button class="btn primary" onclick="saveCell()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Диалог детей -->
+<div class="modal" id="childModal">
+  <div class="sheet">
+    <h3>Список детей</h3>
+    <p class="t">Добавьте ребёнка, чтобы назначать занятия.</p>
+    <div style="display:flex; gap:8px; margin-bottom:8px;">
+      <input id="newChild" type="text" placeholder="Имя ребёнка"
+             style="flex:1; padding:12px; border:2px solid #cfe0ff; border-radius:12px; font-size:.95rem; font-family:inherit;">
+      <button class="btn green" style="width:auto; padding:12px 18px;" onclick="addChild()">+</button>
+    </div>
+    <div id="childrenList"></div>
+    <div class="actions">
+      <button class="btn gray" onclick="closeModal('childModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======== Supabase (те же URL/ключ и таблица, что в schedule_cloud.py) ======== */
+var SUPABASE_URL = "https://jmupbhielmzjawkadynv.supabase.co";
+var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImptdXBiaGllbG16amF3a2FkeW52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODc0NjYsImV4cCI6MjExMzA2MzQ2Nn0.DPYUhMxs0hTGxJ7XBvQ1JixZ3Wy2fIzVTbCk-1fUhbo";
+var TABLE = "schedule";
+var CONFIG_ID = "main";
+
+var HOURS = ["08:00","09:00","10:00","11:00","12:00","13:00",
+             "14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
+var DAYS = ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+var DAY_ABBR = {"Понедельник":"Пн","Вторник":"Вт","Среда":"Ср","Четверг":"Чт","Пятница":"Пт","Суббота":"Сб"};
+
+var config = {children: [], schedule: {}, times: {}};
+var activeDay = DAYS[0];
+var editingKey = null;   // "день_час"
+var editingTKey = null;  // "time_день_час"
+
+/* ---------- REST ---------- */
+function basePath(){
+  return SUPABASE_URL + "/rest/v1/" + TABLE + "?select=id,data,updated_at";
+}
+function headers(){
+  return {
+    "apikey": SUPABASE_KEY,
+    "Authorization": "Bearer " + SUPABASE_KEY,
+    "Content-Type": "application/json"
+  };
+}
+function supabaseFetch(path, opts){
+  opts = opts || {};
+  opts.headers = Object.assign(headers(), opts.headers || {});
+  return fetch(SUPABASE_URL + "/rest/v1/" + TABLE + path, opts);
+}
+
+async function loadAll(){
+  showBar(true);
+  try{
+    var resp = await supabaseFetch("?select=id,data,updated_at&id=eq." + CONFIG_ID);
+    if(!resp.ok) throw new Error("HTTP " + resp.status);
+    var arr = await resp.json();
+    if(arr && arr.length && arr[0].data){
+      try{ config = JSON.parse(arr[0].data); }catch(e){}
+      config.children = config.children || [];
+      config.schedule = config.schedule || {};
+      config.times = config.times || {};
+    } else {
+      config = {children:[], schedule:{}, times:{}};
+    }
+    render();
+    toast("Готово");
+  }catch(err){
+    toast("Не удалось загрузить: " + err.message);
+  }
+  showBar(false);
+}
+
+async function saveAll(){
+  showBar(true);
+  try{
+    var payload = {id: CONFIG_ID, data: JSON.stringify(config)};
+    var resp = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + "?on_conflict=id", {
+      method: "POST",
+      headers: Object.assign(headers(), {"Prefer": "resolution=merge-duplicates,return=representation"}),
+      body: JSON.stringify(payload)
+    });
+    if(!resp.ok) throw new Error("HTTP " + resp.status);
+    toast("Сохранено");
+  }catch(err){
+    toast("Не удалось сохранить: " + err.message);
+  }
+  showBar(false);
+}
+
+/* ---------- Rendering ---------- */
+function render(){
+  renderDays();
+  renderHours();
+}
+
+function renderDays(){
+  var box = document.getElementById("days");
+  box.innerHTML = "";
+  for(var i=0; i<DAYS.length; i++){
+    var d = DAYS[i];
+    var has = false;
+    for(var h=0; h<HOURS.length; h++){
+      if(config.schedule[d + "_" + HOURS[h]]){ has = true; break; }
+    }
+    var cell = document.createElement("div");
+    cell.className = "day-tab" + (d===activeDay ? " active" : "") + (has ? " full": "");
+    cell.textContent = DAY_ABBR[d];
+    cell.onclick = (function(dd){ return function(){ activeDay = dd; render(); }; })(d);
+    box.appendChild(cell);
+  }
+}
+
+function renderHours(){
+  var box = document.getElementById("hours");
+  box.innerHTML = "";
+  var any = false;
+  for(var i=0; i<HOURS.length; i++){
+    var hour = HOURS[i];
+    var key = activeDay + "_" + hour;
+    var tkey = "time_" + activeDay + "_" + hour;
+    var who = config.schedule[key] || "";
+    var when = config.times[tkey] || "";
+    var row = document.createElement("div");
+    row.className = "hour-row";
+    var tdiv = document.createElement("div");
+    tdiv.className = "hour-time";
+    tdiv.textContent = hour;
+    var cell = document.createElement("div");
+    cell.className = "hour-cell" + (who ? "" : " empty");
+    cell.textContent = who ? "" : "＋ добавить";
+    if(who){
+      var w = document.createElement("span");
+      w.className = "who"; w.textContent = who;
+      cell.appendChild(w);
+      if(when){
+        var tm = document.createElement("span");
+        tm.className = "when"; tm.textContent = when;
+        cell.appendChild(tm);
+      }
+    }
+    cell.onclick = (function(k, tk){
+      return function(){ openCell(k, tk); };
+    })(key, tkey);
+    row.appendChild(tdiv);
+    row.appendChild(cell);
+    box.appendChild(row);
+    if(who) any = true;
+  }
+  if(!any){
+    var note = document.createElement("div");
+    note.className = "empty-note";
+    note.textContent = "На этот день занятий нет. Нажмите на час, чтобы добавить.";
+    box.appendChild(note);
+  }
+}
+
+/* ---------- Cell edit ---------- */
+function openCell(key, tkey){
+  editingKey = key;
+  editingTKey = tkey;
+  var hour = key.split("_").pop();
+  var day = key.replace("_" + hour, "");
+  document.getElementById("cellTitle").textContent = day + "  " + hour;
+  document.getElementById("cellSub").textContent = "Назначить ребёнка и уточнить время";
+
+  // выбор ребёнка
+  var cp = document.getElementById("childPills");
+  cp.innerHTML = "";
+  var cur = config.schedule[key] || "";
+  var no = document.getElementById("noChildren");
+  if(config.children.length === 0){
+    no.style.display = "block";
+  } else {
+    no.style.display = "none";
+    for(var i=0; i<config.children.length; i++){
+      var ch = config.children[i];
+      var p = document.createElement("span");
+      p.className = "pill" + (ch===cur ? " active" : "");
+      p.textContent = ch;
+      p.onclick = (function(c){ return function(){ selectChild(c); }; })(ch);
+      cp.appendChild(p);
+    }
+  }
+
+  // время по 10 минут
+  var tp = document.getElementById("timePills");
+  tp.innerHTML = "";
+  var savedT = config.times[tkey] || "";
+  var base = parseInt(hour.split(":")[0], 10);
+  var nonePill = document.createElement("span");
+  nonePill.className = "pill gray" + (savedT ? "" : " active");
+  nonePill.textContent = "—";
+  nonePill.onclick = function(){ selectTime(""); };
+  tp.appendChild(nonePill);
+  for(var m=0; m<60; m+=10){
+    var v = ("0" + base).slice(-2) + ":" + ("0" + m).slice(-2);
+    var pp = document.createElement("span");
+    pp.className = "pill" + (v===savedT ? " active" : "");
+    pp.textContent = v;
+    pp.onclick = (function(val){ return function(){ selectTime(val); }; })(v);
+    tp.appendChild(pp);
+  }
+
+  var clearBtn = document.getElementById("btnClear");
+  clearBtn.style.display = cur ? "" : (savedT ? "" : "none");
+  showModal("cellModal");
+}
+
+function selectChild(name){
+  if(config.schedule[editingKey] === name){
+    delete config.schedule[editingKey];
+  } else {
+    config.schedule[editingKey] = name;
+  }
+  // перерисовать таб+список живьём
+  var pills = document.getElementById("childPills").children;
+  for(var i=0; i<pills.length; i++){
+    pills[i].classList.toggle("active", pills[i].textContent === config.schedule[editingKey]);
+  }
+  var cb = document.getElementById("btnClear");
+  cb.style.display = config.schedule[editingKey] ? "" : (config.times[editingTKey] ? "" : "none");
+}
+
+function selectTime(v){
+  if(v){
+    config.times[editingTKey] = v;
+  } else {
+    delete config.times[editingTKey];
+  }
+  var pills = document.getElementById("timePills").children;
+  for(var i=0; i<pills.length; i++){
+    pills[i].classList.toggle("active", pills[i].textContent === v || (v==="" && pills[i].textContent==="—"));
+  }
+  var cb = document.getElementById("btnClear");
+  cb.style.display = config.schedule[editingKey] ? "" : (v ? "" : "none");
+}
+
+function clearCell(){
+  delete config.schedule[editingKey];
+  delete config.times[editingTKey];
+  closeModal("cellModal");
+  render();
+  saveAll();
+}
+
+function saveCell(){
+  closeModal("cellModal");
+  render();
+  saveAll();
+}
+
+/* ---------- Children ---------- */
+function openChildren(){
+  renderChildren();
+  showModal("childModal");
+  setTimeout(function(){ document.getElementById("newChild").focus(); }, 250);
+}
+function renderChildren(){
+  var box = document.getElementById("childrenList");
+  box.innerHTML = "";
+  if(config.children.length === 0){
+    box.innerHTML = '<div class="empty-note">Пока нет детей</div>';
+    return;
+  }
+  for(var i=0; i<config.children.length; i++){
+    var name = config.children[i];
+    var row = document.createElement("div");
+    row.className = "child";
+    var nm = document.createElement("span");
+    nm.className = "child-name"; nm.textContent = name;
+    var del = document.createElement("span");
+    del.className = "mini-del"; del.textContent = "Удалить";
+    del.onclick = (function(n){ return function(){ removeChild(n); }; })(name);
+    row.appendChild(nm); row.appendChild(del);
+    box.appendChild(row);
+  }
+}
+function addChild(){
+  var inp = document.getElementById("newChild");
+  var name = inp.value.trim();
+  if(!name) return;
+  if(config.children.indexOf(name) !== -1){ toast("Уже есть: " + name); return; }
+  config.children.push(name);
+  inp.value = "";
+  renderChildren();
+  toast("Добавлено");
+  saveAll();
+}
+function removeChild(name){
+  if(!confirm("Удалить «" + name + "» из списка? Занятия с этим ребёнком будут сняты.")) return;
+  var idx = config.children.indexOf(name);
+  if(idx !== -1) config.children.splice(idx, 1);
+  // убрать все занятия этого ребёнка
+  for(var k in config.schedule){
+    if(config.schedule[k] === name) delete config.schedule[k];
+  }
+  renderChildren();
+  render();
+  saveAll();
+}
+
+/* ---------- Helpers ---------- */
+function showModal(id){ document.getElementById(id).classList.add("show"); }
+function closeModal(id){ document.getElementById(id).classList.remove("show"); }
+function showBar(on){
+  var b = document.getElementById("bar");
+  b.classList.toggle("show", on);
+}
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1600);
+}
+
+// закрытие модалок по клику на фон
+document.querySelectorAll(".modal").forEach(function(m){
+  m.addEventListener("click", function(e){
+    if(e.target === m) closeModal(m.id);
+  });
+});
+
+document.getElementById("newChild").addEventListener("keydown", function(e){
+  if(e.key === "Enter") addChild();
+});
+
+loadAll();
+</script>
+</body>
+</html>
