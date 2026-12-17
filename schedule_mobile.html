@@ -64,6 +64,7 @@
        font-weight:700; font-size:.95rem; padding:12px 16px; cursor:pointer; color:#fff;
        box-shadow:var(--shadow); font-family:inherit; width:100%;}
   .btn.nav{width:auto; padding:10px 14px;}
+  .btn-compact{flex:0 0 auto; width:auto; padding:12px 18px; min-width:0;}
   .btn.primary{background:var(--accent);}
   .btn.green{background:var(--ok);}
   .btn.gray{background:#8a97a8;}
@@ -183,7 +184,7 @@
     <label>Время (шаг 10 минут)</label>
     <div id="timePills"></div>
     <div class="actions">
-      <button class="btn danger" id="btnClear" style="flex:0 0 auto" onclick="clearCell()">Очистить</button>
+      <button class="btn danger btn-compact" id="btnClear" onclick="clearCell()">Очистить</button>
       <button class="btn primary" onclick="saveCell()">Сохранить</button>
     </div>
   </div>
