@@ -101,6 +101,35 @@
   .mini-del{color:var(--danger); font-weight:700; font-size:.85rem; padding:6px 10px; cursor:pointer;}
   .section-title{font-weight:700; color:var(--ink); padding:12px 14px 4px; font-size:1rem;}
   .hint{font-size:.85rem; color:#5b6b8c; padding:0 14px 10px;}
+
+  /* ===== Печатная форма (вся неделя) ===== */
+  .print-wrap{position:relative; z-index:1; max-width:900px; margin:0 auto; padding:4px 8px 30px;}
+  .print-wrap h2{color:var(--ink); text-align:center; margin:8px 0 2px; font-size:1.6rem; text-shadow:0 1px 0 #fff;}
+  .print-wrap .pt{text-align:center; color:#5b5350; margin:0 0 14px; font-size:.9rem;}
+  .ptable{width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:var(--shadow);}
+  .ptable th,.ptable td{border:1px solid #cfe0ff; padding:7px 8px; text-align:center; vertical-align:top; font-size:.8rem;}
+  .ptable th{color:#fff; font-size:.85rem;}
+  .ptable .p-time{background:#eef4ff; font-weight:700; color:var(--ink); white-space:nowrap; width:46px;}
+  .ptable td.todayv{background:#fffdf0;}
+  .ptable .who{font-weight:700; color:var(--accent2);}
+  .ptable .when{color:#888; font-size:.72rem;}
+  .ptable .empty-p{color:#bcbcbc;}
+  .print-toolbar{text-align:center; margin:12px 0;}
+
+  /* Печать: скрыть приложение, показать только форму */
+  @media print{
+    body{background:#fff !important;}
+    .wrap,.toolbar,.modal,.toast,.bar{display:none !important;}
+    .sky{display:none !important;}
+    .print-wrap{display:block !important; max-width:100%; padding:0;}
+    .ptable th,.ptable td{border-color:#99b8e0;}
+    .print-toolbar{display:none;}
+    .ptable th{ -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    .ptable td{ -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    .ptable .p-time{ -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  }
+  /* Скрится форма на экране, пока не печать */
+  .print-wrap{display:none;}
 </style>
 </head>
 <body>
@@ -126,10 +155,21 @@
 
   <div class="toolbar">
     <button class="btn green" onclick="openChildren()">☰ Дети</button>
+    <button class="btn orange" onclick="window.print()">🖨 Печать</button>
     <button class="btn primary" onclick="loadAll()">⟳ Обновить</button>
   </div>
 
   <div class="bar" id="bar"><i></i></div>
+</div>
+
+<!-- Печатная форма: вся неделя -->
+<div class="print-wrap" id="printWrap">
+  <div class="print-toolbar">
+    <button class="btn primary nav" onclick="window.print()">🖨 Печать / Сохранить в PDF</button>
+  </div>
+  <h2>☀ Расписание занятий</h2>
+  <p class="pt" id="printDate"></p>
+  <table class="ptable" id="ptable"></table>
 </div>
 
 <!-- Диалог редактирования ячейки -->
@@ -245,6 +285,7 @@ async function saveAll(){
 function render(){
   renderDays();
   renderHours();
+  buildPrintTable();
 }
 
 function renderDays(){
@@ -479,6 +520,51 @@ document.querySelectorAll(".modal").forEach(function(m){
 document.getElementById("newChild").addEventListener("keydown", function(e){
   if(e.key === "Enter") addChild();
 });
+
+/* ---------- Печать недели ---------- */
+function buildPrintTable(){
+  // дата печати
+  var now = new Date();
+  document.getElementById("printDate").textContent =
+    "Распечатано: " + now.toLocaleDateString("ru-RU");
+
+  var tb = document.getElementById("ptable");
+  var html = "<thead><tr><th>Время</th>";
+  var i, h, d;
+
+  // Цвета шапок дней (пастельные)
+  var dayColors = ["#6c9bd1","#5db85c","#e08a3c","#a46bd1","#d16b9a","#4aa3c2"];
+
+  for(i=0;i<DAYS.length;i++){
+    html += '<th style="background:'+dayColors[i]+';">' + DAYS[i] + '</th>';
+  }
+  html += "</tr></thead><tbody>";
+
+  for(var hh=0; hh<HOURS.length; hh++){
+    var hour = HOURS[hh];
+    html += '<tr><td class="p-time">' + hour + '</td>';
+    for(var dd=0; dd<DAYS.length; dd++){
+      var d2 = DAYS[dd];
+      var key = d2 + "_" + hour;
+      var tkey = "time_" + d2 + "_" + hour;
+      var who = config.schedule[key] || "";
+      var when = config.times[tkey] || "";
+      if(who){
+        html += '<td><div class="who">' + esc_html(who) + '</div>' +
+                (when ? '<div class="when">' + esc_html(when) + '</div>' : '') + '</td>';
+      } else {
+        html += '<td class="empty-p">—</td>';
+      }
+    }
+    html += "</tr>";
+  }
+  html += "</tbody>";
+  tb.innerHTML = html;
+}
+
+function esc_html(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
 
 loadAll();
 </script>
