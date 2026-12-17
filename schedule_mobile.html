@@ -47,17 +47,30 @@
   .day-tab.full{position:relative;}
   .day-tab.full::after{content:''; position:absolute; top:6px; right:14px; width:8px; height:8px; border-radius:50%; background:var(--ok);}
 
-  /* Список часов */
-  .hours{max-height:calc(100vh - 190px); overflow-y:auto;}
-  .hour-row{display:flex; align-items:center; border-bottom:1px solid #eef2ff; padding:6px 10px;}
-  .hour-row:last-child{border-bottom:none;}
-  .hour-time{width:64px; font-weight:700; color:var(--ink); font-size:.95rem;}
-  .hour-cell{flex:1; min-height:38px; display:flex; align-items:center; padding:0 6px; cursor:pointer;
-             border-radius:10px; font-size:.92rem; color:var(--text); white-space:nowrap; overflow:hidden;}
-  .hour-cell .who{font-weight:700; color:var(--accent2);}
-  .hour-cell .when{color:#777; margin-left:6px; font-size:.88rem;}
-  .hour-cell.empty{color:#aaa;}
-  .hour-cell:active{background:#eef4ff;}
+  /* Список занятий */
+  .rows{max-height:calc(100vh - 190px); overflow-y:auto; padding-bottom:8px;}
+  .ls-row{display:flex; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid #eef2ff;}
+  .ls-row:last-child{border-bottom:none;}
+
+  /* Время слева: часы и минуты */
+  .ls-time{display:flex; align-items:center; gap:3px; flex:0 0 auto;}
+  .ls-time select{font-family:inherit; font-size:.95rem; font-weight:700; color:var(--ink);
+                  border:2px solid #cfe0ff; border-radius:10px; background:#f4f8ff; padding:7px 4px; text-align:center; -webkit-appearance:none; appearance:none;}
+  .ls-time select:focus{outline:none; border-color:var(--accent);}
+  .ls-time .colon{font-weight:700; color:var(--ink);}
+
+  /* Ячейка занятия */
+  .ls-cell{flex:1; min-height:40px; display:flex; align-items:center; padding:0 8px; cursor:pointer;
+           border-radius:10px; font-size:.95rem; color:var(--text); white-space:nowrap; overflow:hidden;}
+  .ls-cell .who{font-weight:700; color:var(--accent2);}
+  .ls-cell.empty{color:#aaa;}
+  .ls-cell:active{background:#eef4ff;}
+
+  .ls-del{flex:0 0 auto; color:var(--danger); font-weight:700; font-size:1.1rem; width:30px; height:30px;
+          display:flex; align-items:center; justify-content:center; border-radius:50%; cursor:pointer; background:#fdecea;}
+  .ls-del:active{background:#fadbd8;}
+
+  .add-row-link{display:block; text-align:center; padding:12px; color:var(--accent2); font-weight:700; cursor:pointer; border-top:1px dashed #cfe0ff;}
 
   /* Кнопки */
   .btn{display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:12px;
@@ -87,7 +100,6 @@
   .pill{display:inline-block; padding:10px 14px; border-radius:30px; border:2px solid #cfe0ff;
         margin:4px; cursor:pointer; font-size:.95rem; font-weight:600; color:#445; background:#f4f8ff; user-select:none;}
   .pill.active{background:var(--accent); border-color:var(--accent); color:#fff;}
-  .pill.gray{background:#f0f2f5; border-color:#dde;}
   .sheet .actions{display:flex; gap:8px; margin-top:18px;}
   .toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:#2f5db8; color:#fff;
          padding:12px 20px; border-radius:30px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:99; box-shadow:0 4px 14px rgba(0,0,0,.25);}
@@ -100,24 +112,19 @@
   #childrenList .child{display:flex; align-items:center; justify-content:space-between; padding:11px 14px; border-bottom:1px solid #eef2ff;}
   #childrenList .child-name{font-weight:600; color:#333;}
   .mini-del{color:var(--danger); font-weight:700; font-size:.85rem; padding:6px 10px; cursor:pointer;}
-  .section-title{font-weight:700; color:var(--ink); padding:12px 14px 4px; font-size:1rem;}
-  .hint{font-size:.85rem; color:#5b6b8c; padding:0 14px 10px;}
 
-  /* ===== Печатная форма (вся неделя) ===== */
-  .print-wrap{position:relative; z-index:1; max-width:900px; margin:0 auto; padding:4px 8px 30px;}
+  /* Печатная форма */
+  .print-wrap{position:relative; z-index:1; max-width:900px; margin:0 auto; padding:4px 8px 30px; display:none;}
   .print-wrap h2{color:var(--ink); text-align:center; margin:8px 0 2px; font-size:1.6rem; text-shadow:0 1px 0 #fff;}
   .print-wrap .pt{text-align:center; color:#5b5350; margin:0 0 14px; font-size:.9rem;}
   .ptable{width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:var(--shadow);}
   .ptable th,.ptable td{border:1px solid #cfe0ff; padding:7px 8px; text-align:center; vertical-align:top; font-size:.8rem;}
   .ptable th{color:#fff; font-size:.85rem;}
   .ptable .p-time{background:#eef4ff; font-weight:700; color:var(--ink); white-space:nowrap; width:46px;}
-  .ptable td.todayv{background:#fffdf0;}
   .ptable .who{font-weight:700; color:var(--accent2);}
-  .ptable .when{color:#888; font-size:.72rem;}
   .ptable .empty-p{color:#bcbcbc;}
   .print-toolbar{text-align:center; margin:12px 0;}
 
-  /* Печать: скрыть приложение, показать только форму */
   @media print{
     body{background:#fff !important;}
     .wrap,.toolbar,.modal,.toast,.bar{display:none !important;}
@@ -125,12 +132,8 @@
     .print-wrap{display:block !important; max-width:100%; padding:0;}
     .ptable th,.ptable td{border-color:#99b8e0;}
     .print-toolbar{display:none;}
-    .ptable th{ -webkit-print-color-adjust:exact; print-color-adjust:exact;}
-    .ptable td{ -webkit-print-color-adjust:exact; print-color-adjust:exact;}
-    .ptable .p-time{ -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    .ptable th,.ptable td,.ptable .p-time{ -webkit-print-color-adjust:exact; print-color-adjust:exact;}
   }
-  /* Скрится форма на экране, пока не печать */
-  .print-wrap{display:none;}
 </style>
 </head>
 <body>
@@ -151,7 +154,7 @@
 
   <div class="card">
     <div class="days" id="days"></div>
-    <div class="hours" id="hours"></div>
+    <div class="rows" id="rows"></div>
   </div>
 
   <div class="toolbar">
@@ -163,7 +166,7 @@
   <div class="bar" id="bar"><i></i></div>
 </div>
 
-<!-- Печатная форма: вся неделя -->
+<!-- Печатная форма -->
 <div class="print-wrap" id="printWrap">
   <div class="print-toolbar">
     <button class="btn primary nav" onclick="window.print()">🖨 Печать / Сохранить в PDF</button>
@@ -173,19 +176,17 @@
   <table class="ptable" id="ptable"></table>
 </div>
 
-<!-- Диалог редактирования ячейки -->
+<!-- Диалог выбора ребёнка -->
 <div class="modal" id="cellModal">
   <div class="sheet">
     <h3 id="cellTitle">—</h3>
-    <p class="t" id="cellSub">—</p>
+    <p class="t">Выберите ребёнка для занятия</p>
     <label>Ребёнок</label>
     <div id="childPills"></div>
     <div class="empty-note" id="noChildren" style="display:none">Список детей пуст. Сначала добавьте детей.</div>
-    <label>Время (шаг 10 минут)</label>
-    <div id="timePills"></div>
     <div class="actions">
-      <button class="btn danger btn-compact" id="btnClear" onclick="clearCell()">Очистить</button>
-      <button class="btn primary" onclick="saveCell()">Сохранить</button>
+      <button class="btn danger btn-compact" id="btnClear" onclick="clearChild()">Очистить</button>
+      <button class="btn primary" onclick="closeModal('cellModal')">Готово</button>
     </div>
   </div>
 </div>
@@ -210,26 +211,22 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/* ======== Supabase (те же URL/ключ и таблица, что в schedule_cloud.py) ======== */
+/* ======== Supabase ======== */
 var SUPABASE_URL = "https://jmupbhielmzjawkadynv.supabase.co";
 var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImptdXBiaGllbG16amF3a2FkeW52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODc0NjYsImV4cCI6MjExMzA2MzQ2Nn0.DPYUhMxs0hTGxJ7XBvQ1JixZ3Wy2fIzVTbCk-1fUhbo";
 var TABLE = "schedule";
 var CONFIG_ID = "main";
 
-var HOURS = ["08:00","09:00","10:00","11:00","12:00","13:00",
-             "14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
 var DAYS = ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
 var DAY_ABBR = {"Понедельник":"Пн","Вторник":"Вт","Среда":"Ср","Четверг":"Чт","Пятница":"Пт","Суббота":"Сб"};
+var HOURS_LIST = [8,9,10,11,12,13,14,15,16,17,18,19,20];
+var MINS_LIST = [0,5,10,15,20,25,30,35,40,45,50,55];
 
-var config = {children: [], schedule: {}, times: {}};
+var config = {children: [], days: {}};  // days[день] = [{time:"09:30", who:"Илья"}, ...]
 var activeDay = DAYS[0];
-var editingKey = null;   // "день_час"
-var editingTKey = null;  // "time_день_час"
+var editingIndex = -1;   // индекс редактируемой строки в текущем дне
 
 /* ---------- REST ---------- */
-function basePath(){
-  return SUPABASE_URL + "/rest/v1/" + TABLE + "?select=id,data,updated_at";
-}
 function headers(){
   return {
     "apikey": SUPABASE_KEY,
@@ -237,25 +234,20 @@ function headers(){
     "Content-Type": "application/json"
   };
 }
-function supabaseFetch(path, opts){
-  opts = opts || {};
-  opts.headers = Object.assign(headers(), opts.headers || {});
-  return fetch(SUPABASE_URL + "/rest/v1/" + TABLE + path, opts);
-}
 
 async function loadAll(){
   showBar(true);
   try{
-    var resp = await supabaseFetch("?select=id,data,updated_at&id=eq." + CONFIG_ID);
+    var resp = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE + "?select=id,data,updated_at&id=eq." + CONFIG_ID, {headers: headers()});
     if(!resp.ok) throw new Error("HTTP " + resp.status);
     var arr = await resp.json();
     if(arr && arr.length && arr[0].data){
       try{ config = JSON.parse(arr[0].data); }catch(e){}
       config.children = config.children || [];
-      config.schedule = config.schedule || {};
-      config.times = config.times || {};
+      if(!config.days) config.days = {};
+      migrateOldData();
     } else {
-      config = {children:[], schedule:{}, times:{}};
+      config = {children: [], days: {}};
     }
     render();
     toast("Готово");
@@ -263,6 +255,40 @@ async function loadAll(){
     toast("Не удалось загрузить: " + err.message);
   }
   showBar(false);
+}
+
+/* Перенос старых данных (schedule[день_час] + times) в новый формат days[день]=[строки] */
+function migrateOldData(){
+  var had = false;
+  if(config.schedule){
+    for(var key in config.schedule){
+      var parts = key.split("_");
+      var hour = parts.pop();
+      var day = parts.join("_");
+      var who = config.schedule[key];
+      var when = (config.times && config.times["time_" + key]) || "";
+      if(!when) when = normalizeTime(hour);
+      if(!config.days[day]) config.days[day] = [];
+      config.days[day].push({time: when, who: who});
+      had = true;
+    }
+  }
+  if(had){
+    delete config.schedule;
+    delete config.times;
+  }
+  for(var d in config.days){
+    if(!Array.isArray(config.days[d])) continue;
+    config.days[d].sort(function(a,b){ return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
+  }
+}
+
+function normalizeTime(hhmm){
+  // если "08:00" — оставить как есть
+  if(/^\d{2}:\d{2}$/.test(hhmm)) return hhmm;
+  var m = hhmm.match(/(\d{1,2})/);
+  var hh = m ? parseInt(m[0],10) : 8;
+  return ("0"+hh).slice(-2) + ":00";
 }
 
 async function saveAll(){
@@ -285,8 +311,14 @@ async function saveAll(){
 /* ---------- Rendering ---------- */
 function render(){
   renderDays();
-  renderHours();
+  renderRows();
   buildPrintTable();
+}
+
+function getDayRows(){
+  if(!config.days) config.days = {};
+  if(!config.days[activeDay]) config.days[activeDay] = [];
+  return config.days[activeDay];
 }
 
 function renderDays(){
@@ -294,10 +326,8 @@ function renderDays(){
   box.innerHTML = "";
   for(var i=0; i<DAYS.length; i++){
     var d = DAYS[i];
-    var has = false;
-    for(var h=0; h<HOURS.length; h++){
-      if(config.schedule[d + "_" + HOURS[h]]){ has = true; break; }
-    }
+    var rows = (config.days && config.days[d]) ? config.days[d] : [];
+    var has = rows.length > 0;
     var cell = document.createElement("div");
     cell.className = "day-tab" + (d===activeDay ? " active" : "") + (has ? " full": "");
     cell.textContent = DAY_ABBR[d];
@@ -306,63 +336,123 @@ function renderDays(){
   }
 }
 
-function renderHours(){
-  var box = document.getElementById("hours");
-  box.innerHTML = "";
-  var any = false;
-  for(var i=0; i<HOURS.length; i++){
-    var hour = HOURS[i];
-    var key = activeDay + "_" + hour;
-    var tkey = "time_" + activeDay + "_" + hour;
-    var who = config.schedule[key] || "";
-    var when = config.times[tkey] || "";
-    var row = document.createElement("div");
-    row.className = "hour-row";
-    var tdiv = document.createElement("div");
-    tdiv.className = "hour-time";
-    tdiv.textContent = hour;
-    var cell = document.createElement("div");
-    cell.className = "hour-cell" + (who ? "" : " empty");
-    cell.textContent = who ? "" : "＋ добавить";
-    if(who){
-      var w = document.createElement("span");
-      w.className = "who"; w.textContent = who;
-      cell.appendChild(w);
-      if(when){
-        var tm = document.createElement("span");
-        tm.className = "when"; tm.textContent = when;
-        cell.appendChild(tm);
-      }
-    }
-    cell.onclick = (function(k, tk){
-      return function(){ openCell(k, tk); };
-    })(key, tkey);
-    row.appendChild(tdiv);
-    row.appendChild(cell);
-    box.appendChild(row);
-    if(who) any = true;
-  }
-  if(!any){
-    var note = document.createElement("div");
-    note.className = "empty-note";
-    note.textContent = "На этот день занятий нет. Нажмите на час, чтобы добавить.";
-    box.appendChild(note);
-  }
+function selectHour(row, val){
+  row.time = ("0"+parseInt(val,10)).slice(-2) + ":" + row.time.split(":")[1];
+  saveAll();
+}
+function selectMin(row, val){
+  var hh = row.time.split(":")[0];
+  row.time = hh + ":" + ("0"+parseInt(val,10)).slice(-2);
+  saveAll();
 }
 
-/* ---------- Cell edit ---------- */
-function openCell(key, tkey){
-  editingKey = key;
-  editingTKey = tkey;
-  var hour = key.split("_").pop();
-  var day = key.replace("_" + hour, "");
-  document.getElementById("cellTitle").textContent = day + "  " + hour;
-  document.getElementById("cellSub").textContent = "Назначить ребёнка и уточнить время";
+function renderRows(){
+  var box = document.getElementById("rows");
+  box.innerHTML = "";
+  var rows = getDayRows();
+  if(rows.length === 0){
+    var note = document.createElement("div");
+    note.className = "empty-note";
+    note.textContent = "Занятий пока нет. Нажмите ниже, чтобы добавить.";
+    box.appendChild(note);
+  }
+  for(var i=0; i<rows.length; i++){
+    var r = rows[i];
+    if(!r.time) r.time = "08:00";
+    var row = document.createElement("div");
+    row.className = "ls-row";
 
-  // выбор ребёнка
+    // время слева: часы + минуты
+    var timeBox = document.createElement("div");
+    timeBox.className = "ls-time";
+    var hh = r.time.split(":")[0];
+    var mm = r.time.split(":")[1];
+
+    var selH = document.createElement("select");
+    for(var h=0; h<HOURS_LIST.length; h++){
+      var o = document.createElement("option");
+      o.value = HOURS_LIST[h];
+      o.textContent = ("0"+HOURS_LIST[h]).slice(-2);
+      if(HOURS_LIST[h] === parseInt(hh,10)) o.selected = true;
+      selH.appendChild(o);
+    }
+    selH.onchange = (function(rw, el){ return function(){ selectHour(rw, el.value); }; })(r, selH);
+
+    var colon = document.createElement("span");
+    colon.className = "colon";
+    colon.textContent = ":";
+
+    var selM = document.createElement("select");
+    for(var m=0; m<MINS_LIST.length; m++){
+      var o2 = document.createElement("option");
+      o2.value = MINS_LIST[m];
+      o2.textContent = ("0"+MINS_LIST[m]).slice(-2);
+      if(MINS_LIST[m] === parseInt(mm,10)) o2.selected = true;
+      selM.appendChild(o2);
+    }
+    selM.onchange = (function(rw, el){ return function(){ selectMin(rw, el.value); }; })(r, selM);
+
+    timeBox.appendChild(selH);
+    timeBox.appendChild(colon);
+    timeBox.appendChild(selM);
+
+    // ячейка ребёнка
+    var cell = document.createElement("div");
+    cell.className = "ls-cell" + (r.who ? "" : " empty");
+    cell.textContent = r.who ? "" : "＋ выбрать ребёнка";
+    if(r.who){
+      var w = document.createElement("span");
+      w.className = "who"; w.textContent = r.who;
+      cell.appendChild(w);
+    }
+    cell.onclick = (function(idx){ return function(){ openChildPicker(idx); }; })(i);
+
+    // кнопка удалить строку
+    var del = document.createElement("div");
+    del.className = "ls-del";
+    del.textContent = "×";
+    del.title = "Удалить занятие";
+    del.onclick = (function(idx){ return function(){ removeRow(idx); }; })(i);
+
+    row.appendChild(timeBox);
+    row.appendChild(cell);
+    row.appendChild(del);
+    box.appendChild(row);
+  }
+
+  // ссылка добавить
+  var addLink = document.createElement("div");
+  addLink.className = "add-row-link";
+  addLink.textContent = "+ Добавить занятие";
+  addLink.onclick = function(){ addRow(); };
+  box.appendChild(addLink);
+}
+
+function addRow(){
+  var rows = getDayRows();
+  rows.push({time: "08:00", who: ""});
+  render();
+  saveAll();
+}
+
+function removeRow(idx){
+  var rows = getDayRows();
+  if(idx < 0 || idx >= rows.length) return;
+  if(!confirm("Удалить это занятие?")) return;
+  rows.splice(idx,1);
+  render();
+  saveAll();
+}
+
+/* ---------- Выбор ребёнка ---------- */
+function openChildPicker(idx){
+  editingIndex = idx;
+  var rows = getDayRows();
+  var r = rows[idx];
+  var cur = r ? (r.who || "") : "";
+  document.getElementById("cellTitle").textContent = activeDay + "  " + (r ? r.time : "");
   var cp = document.getElementById("childPills");
   cp.innerHTML = "";
-  var cur = config.schedule[key] || "";
   var no = document.getElementById("noChildren");
   if(config.children.length === 0){
     no.style.display = "block";
@@ -377,75 +467,47 @@ function openCell(key, tkey){
       cp.appendChild(p);
     }
   }
-
-  // время по 10 минут
-  var tp = document.getElementById("timePills");
-  tp.innerHTML = "";
-  var savedT = config.times[tkey] || "";
-  var base = parseInt(hour.split(":")[0], 10);
-  var nonePill = document.createElement("span");
-  nonePill.className = "pill gray" + (savedT ? "" : " active");
-  nonePill.textContent = "—";
-  nonePill.onclick = function(){ selectTime(""); };
-  tp.appendChild(nonePill);
-  for(var m=0; m<60; m+=10){
-    var v = ("0" + base).slice(-2) + ":" + ("0" + m).slice(-2);
-    var pp = document.createElement("span");
-    pp.className = "pill" + (v===savedT ? " active" : "");
-    pp.textContent = v;
-    pp.onclick = (function(val){ return function(){ selectTime(val); }; })(v);
-    tp.appendChild(pp);
-  }
-
   var clearBtn = document.getElementById("btnClear");
-  clearBtn.style.display = cur ? "" : (savedT ? "" : "none");
+  clearBtn.style.display = cur ? "" : "none";
   showModal("cellModal");
 }
 
 function selectChild(name){
-  if(config.schedule[editingKey] === name){
-    delete config.schedule[editingKey];
+  var rows = getDayRows();
+  if(editingIndex < 0 || editingIndex >= rows.length) return;
+  var r = rows[editingIndex];
+  if(r.who === name){
+    delete r.who;
   } else {
-    config.schedule[editingKey] = name;
+    r.who = name;
   }
-  // перерисовать таб+список живьём
   var pills = document.getElementById("childPills").children;
   for(var i=0; i<pills.length; i++){
-    pills[i].classList.toggle("active", pills[i].textContent === config.schedule[editingKey]);
+    pills[i].classList.toggle("active", pills[i].textContent === r.who);
   }
-  var cb = document.getElementById("btnClear");
-  cb.style.display = config.schedule[editingKey] ? "" : (config.times[editingTKey] ? "" : "none");
+  document.getElementById("btnClear").style.display = r.who ? "" : "none";
 }
 
-function selectTime(v){
-  if(v){
-    config.times[editingTKey] = v;
-  } else {
-    delete config.times[editingTKey];
-  }
-  var pills = document.getElementById("timePills").children;
+function clearChild(){
+  var rows = getDayRows();
+  if(editingIndex < 0 || editingIndex >= rows.length) return;
+  delete rows[editingIndex].who;
+  document.getElementById("btnClear").style.display = "none";
+  var pills = document.getElementById("childPills").children;
   for(var i=0; i<pills.length; i++){
-    pills[i].classList.toggle("active", pills[i].textContent === v || (v==="" && pills[i].textContent==="—"));
+    pills[i].classList.remove("active");
   }
-  var cb = document.getElementById("btnClear");
-  cb.style.display = config.schedule[editingKey] ? "" : (v ? "" : "none");
 }
 
-function clearCell(){
-  delete config.schedule[editingKey];
-  delete config.times[editingTKey];
-  closeModal("cellModal");
-  render();
-  saveAll();
+function closeModal(id){
+  document.getElementById(id).classList.remove("show");
+  if(id === "cellModal"){
+    render();
+    saveAll();
+  }
 }
 
-function saveCell(){
-  closeModal("cellModal");
-  render();
-  saveAll();
-}
-
-/* ---------- Children ---------- */
+/* ---------- Дети ---------- */
 function openChildren(){
   renderChildren();
   showModal("childModal");
@@ -486,18 +548,16 @@ function removeChild(name){
   if(!confirm("Удалить «" + name + "» из списка? Занятия с этим ребёнком будут сняты.")) return;
   var idx = config.children.indexOf(name);
   if(idx !== -1) config.children.splice(idx, 1);
-  // убрать все занятия этого ребёнка
-  for(var k in config.schedule){
-    if(config.schedule[k] === name) delete config.schedule[k];
+  for(var d in config.days){
+    if(!Array.isArray(config.days[d])) continue;
+    config.days[d] = config.days[d].filter(function(ln){ return ln.who !== name; });
   }
-  renderChildren();
   render();
   saveAll();
 }
 
 /* ---------- Helpers ---------- */
 function showModal(id){ document.getElementById(id).classList.add("show"); }
-function closeModal(id){ document.getElementById(id).classList.remove("show"); }
 function showBar(on){
   var b = document.getElementById("bar");
   b.classList.toggle("show", on);
@@ -511,7 +571,6 @@ function toast(msg){
   toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1600);
 }
 
-// закрытие модалок по клику на фон
 document.querySelectorAll(".modal").forEach(function(m){
   m.addEventListener("click", function(e){
     if(e.target === m) closeModal(m.id);
@@ -524,35 +583,52 @@ document.getElementById("newChild").addEventListener("keydown", function(e){
 
 /* ---------- Печать недели ---------- */
 function buildPrintTable(){
-  // дата печати
   var now = new Date();
   document.getElementById("printDate").textContent =
     "Распечатано: " + now.toLocaleDateString("ru-RU");
-
   var tb = document.getElementById("ptable");
-  var html = "<thead><tr><th>Время</th>";
-  var i, h, d;
-
-  // Цвета шапок дней (пастельные)
   var dayColors = ["#6c9bd1","#5db85c","#e08a3c","#a46bd1","#d16b9a","#4aa3c2"];
-
-  for(i=0;i<DAYS.length;i++){
+  var html = "<thead><tr><th>Время</th>";
+  for(var i=0;i<DAYS.length;i++){
     html += '<th style="background:'+dayColors[i]+';">' + DAYS[i] + '</th>';
   }
   html += "</tr></thead><tbody>";
 
-  for(var hh=0; hh<HOURS.length; hh++){
-    var hour = HOURS[hh];
-    html += '<tr><td class="p-time">' + hour + '</td>';
-    for(var dd=0; dd<DAYS.length; dd++){
-      var d2 = DAYS[dd];
-      var key = d2 + "_" + hour;
-      var tkey = "time_" + d2 + "_" + hour;
-      var who = config.schedule[key] || "";
-      var when = config.times[tkey] || "";
-      if(who){
-        html += '<td><div class="who">' + esc_html(who) + '</div>' +
-                (when ? '<div class="when">' + esc_html(when) + '</div>' : '') + '</td>';
+  // соберём все времена со всех дней, отсортируем
+  var allTimes = {};
+  for(var d=0; d<DAYS.length; d++){
+    var dd = DAYS[d];
+    var rows = (config.days && config.days[dd]) ? config.days[dd] : [];
+    for(var r=0; r<rows.length; r++){
+      var t = rows[r].time || "";
+      if(t) allTimes[t] = true;
+    }
+  }
+  var times = Object.keys(allTimes).sort();
+
+  if(times.length === 0){
+    html += '<tr><td class="p-time">—</td>';
+    for(var e=0; e<DAYS.length; e++){
+      html += '<td class="empty-p">—</td>';
+    }
+    html += "</tr>";
+  }
+
+  for(var tt=0; tt<times.length; tt++){
+    var time = times[tt];
+    html += '<tr><td class="p-time">' + time + '</td>';
+    for(var dd2=0; dd2<DAYS.length; dd2++){
+      var day2 = DAYS[dd2];
+      var rows2 = (config.days && config.days[day2]) ? config.days[day2] : [];
+      var found = "";
+      for(var rr=0; rr<rows2.length; rr++){
+        if(rows2[rr].time === time && rows2[rr].who){
+          found = rows2[rr].who;
+          break;
+        }
+      }
+      if(found){
+        html += '<td><div class="who">' + esc_html(found) + '</div></td>';
       } else {
         html += '<td class="empty-p">—</td>';
       }
