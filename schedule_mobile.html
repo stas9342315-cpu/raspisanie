@@ -302,24 +302,10 @@ async function saveAll(){
     });
     if(!resp.ok) throw new Error("HTTP " + resp.status);
     toast("Сохранено");
-    notifyTelegram();
   }catch(err){
     toast("Не удалось сохранить: " + err.message);
   }
   showBar(false);
-}
-
-/* Уведомление в Telegram при изменении расписания */
-function notifyTelegram(){
-  try{
-    var n = new Date().toLocaleString("ru-RU");
-    var txt = "📋 Расписание обновлено в " + n;
-    fetch("https://api.telegram.org/bot9271510643:AAF9CvzXC0zXLR3gUOELoFJ-H3evpvk0bD4/sendMessage", {
-      method: "POST",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({chat_id: 773805379, text: txt})
-    }).catch(function(e){});
-  }catch(e){}
 }
 
 /* ---------- Rendering ---------- */
